@@ -7,7 +7,7 @@
 
     <groupId>com.snst</groupId>
     <artifactId>snst-app</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.2</version>
     <packaging>jar</packaging>
     <name>SNST Vietnam</name>
 
