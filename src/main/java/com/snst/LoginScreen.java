@@ -221,7 +221,7 @@ public class LoginScreen {
 
     private TextField buildTextField(String placeholder, String icon) {
         TextField field = new TextField();
-        field.setPromptText(icon + "  " + placeholder);
+        field.setPromptText(placeholder);
         field.setPrefHeight(44);
         field.setFont(Font.font("Arial", 13));
         field.setStyle(
@@ -254,14 +254,14 @@ public class LoginScreen {
             "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 6, 0, 0, 2);"; // ← đổ bóng
 
         passwordField = new PasswordField();
-        passwordField.setPromptText("🔒  Password");
+        passwordField.setPromptText("Password");
         passwordField.setPrefHeight(44);
         passwordField.setMaxWidth(Double.MAX_VALUE);
         passwordField.setFont(Font.font("Arial", 13));
         passwordField.setStyle(fieldStyle);
 
         passwordVisible = new TextField();
-        passwordVisible.setPromptText("🔒  Password");
+        passwordVisible.setPromptText("Password");
         passwordVisible.setPrefHeight(44);
         passwordVisible.setMaxWidth(Double.MAX_VALUE);
         passwordVisible.setFont(Font.font("Arial", 13));
@@ -269,7 +269,7 @@ public class LoginScreen {
         passwordVisible.setManaged(false);
         passwordVisible.setStyle(fieldStyle);
 
-        toggleBtn = new Button("👁");
+        toggleBtn = new Button("*");
         toggleBtn.setFont(Font.font(14));
         toggleBtn.setStyle(
             "-fx-background-color: transparent;" +

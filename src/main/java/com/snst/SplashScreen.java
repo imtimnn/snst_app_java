@@ -1,7 +1,7 @@
 /**
  * Màn hình Splash — hiện logo 2 giây trước khi vào Login
  *
- * @since   1.2.0
+ * @since   1.5.0
  * @package com.snst
  * @author  triti
  */
@@ -17,9 +17,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
@@ -28,12 +26,14 @@ import javafx.util.Duration;
 public class SplashScreen {
 
     private static final double SPLASH_TIME = 2.0;
-    private Stage splashStage;
+    private Stage       splashStage;
+    private ProgressBar progressBar;
+    private Label       percentLabel;
 
     /**
      * Hiển thị splash screen rồi gọi callback khi xong
      *
-     * @since 1.2.0
+     * @since 1.4.0
      * @param appIcon    Icon của ứng dụng
      * @param onFinished Hàm được gọi sau khi splash kết thúc
      */
@@ -44,7 +44,7 @@ public class SplashScreen {
         splashStage.setHeight(400);
         splashStage.getIcons().add(appIcon);
 
-        VBox root = buildLayout();
+        StackPane root = buildLayout();
 
         Scene scene = new Scene(root);
         scene.setFill(Color.web("#0D1B2A"));
@@ -53,73 +53,78 @@ public class SplashScreen {
         splashStage.centerOnScreen();
         splashStage.show();
 
-        // Fade in rồi chạy tiến trình
-        animateProgress(root, onFinished);
+        animateProgress(onFinished);
     }
 
-    private VBox buildLayout() {
-        VBox layout = new VBox(16);
-        layout.setStyle("-fx-background-color: #0D1B2A;");
+    /**
+     * Xây dựng layout — StackPane làm root để GIF phủ toàn màn hình
+     *
+     * @since 1.5.0
+     */
+    private StackPane buildLayout() {
+        StackPane root = new StackPane();
 
-        // Vùng logo căn giữa chiếm hết không gian
-        StackPane logoArea = new StackPane();
-        VBox.setVgrow(logoArea, Priority.ALWAYS);
+        // Lớp 1: GIF background
+        Image     bgImage = new Image(getClass().getResourceAsStream("/images/splash_background.gif"));
+        ImageView bgView  = new ImageView(bgImage);
+        bgView.setPreserveRatio(false);
+        bgView.setSmooth(true);
+        bgView.fitWidthProperty().bind(splashStage.widthProperty());
+        bgView.fitHeightProperty().bind(splashStage.heightProperty());
 
+        // Lớp 2: Overlay tối nhẹ
+        StackPane overlay = new StackPane();
+        overlay.setStyle("-fx-background-color: rgba(0,0,0,0.45);");
+
+        // Lớp 3: Logo căn giữa, to hơn
         Image     logoImage = new Image(getClass().getResourceAsStream("/images/logo_rm_bkgr_white.png"));
         ImageView logoView  = new ImageView(logoImage);
-        logoView.setFitWidth(300);
-        logoView.setFitHeight(300);
+        logoView.setFitWidth(280);
+        logoView.setFitHeight(280);
         logoView.setPreserveRatio(true);
-        logoArea.getChildren().add(logoView);
+        StackPane.setAlignment(logoView, Pos.CENTER);
 
-        // Chữ Starting up...
+        // Lớp 4: Bottom area — căn dưới cùng
         Label loading = new Label("Starting up...");
         loading.setFont(javafx.scene.text.Font.font("Arial", 16));
         loading.setStyle("-fx-text-fill: #FFFFFF;");
         loading.setAlignment(Pos.CENTER);
         loading.setMaxWidth(Double.MAX_VALUE);
 
-        // Thanh tiến trình
-        ProgressBar progressBar = new ProgressBar(0);
+        progressBar = new ProgressBar(0);
         progressBar.setPrefWidth(340);
         progressBar.setPrefHeight(6);
-        progressBar.setId("progressBar");
         progressBar.setStyle(
             "-fx-accent: #C62828;" +
-            "-fx-background-color: #1E3A5F;" +
+            "-fx-background-color: rgba(255,255,255,0.2);" +
             "-fx-background-radius: 4;" +
             "-fx-background-insets: 0;"
         );
 
-        // Label phần trăm
-        Label percentLabel = new Label("0%");
+        percentLabel = new Label("0%");
         percentLabel.setFont(javafx.scene.text.Font.font("Arial", 12));
-        percentLabel.setStyle("-fx-text-fill: #8899AA;");
+        percentLabel.setStyle("-fx-text-fill: rgba(255,255,255,0.7);");
         percentLabel.setAlignment(Pos.CENTER);
         percentLabel.setMaxWidth(Double.MAX_VALUE);
-        percentLabel.setId("percentLabel");
 
         VBox bottomArea = new VBox(8);
-        bottomArea.setAlignment(Pos.BOTTOM_CENTER);
-        bottomArea.setPadding(new Insets(0, 0, 24, 0));
+        bottomArea.setAlignment(Pos.CENTER);
+        bottomArea.setMaxHeight(VBox.USE_PREF_SIZE); // ← không kéo giãn
+        bottomArea.setPadding(new Insets(0, 80, 24, 80));
+        StackPane.setAlignment(bottomArea, Pos.BOTTOM_CENTER);
         bottomArea.getChildren().addAll(loading, progressBar, percentLabel);
 
-        layout.setAlignment(Pos.BOTTOM_CENTER);
-        layout.getChildren().addAll(logoArea, bottomArea);
-        return layout;
+        root.getChildren().addAll(bgView, overlay, logoView, bottomArea);
+        return root;
     }
 
     /**
      * Chạy animation thanh tiến trình từ 0% đến 100%
      *
      * @since 1.2.0
-     * @param root       Layout chứa progressBar và percentLabel
      * @param onFinished Hàm gọi khi tiến trình xong
      */
-    private void animateProgress(VBox root, Runnable onFinished) {
-        ProgressBar progressBar  = (ProgressBar) root.lookup("#progressBar");
-        Label       percentLabel = (Label) root.lookup("#percentLabel");
-
+    private void animateProgress(Runnable onFinished) {
         int    steps    = 100;
         double stepTime = (SPLASH_TIME * 1000) / steps;
 
@@ -136,23 +141,25 @@ public class SplashScreen {
                     percentLabel.setText(pctInt + "%");
 
                     if (pctInt == 100) {
-                        closeSplash(root, onFinished);
+                        closeSplash(onFinished);
                     }
                 }
             );
             timeline.getKeyFrames().add(frame);
         }
 
-        // Fade in rồi bắt đầu chạy tiến trình
-        FadeTransition fadeIn = new FadeTransition(Duration.millis(600), root);
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(600), splashStage.getScene().getRoot());
         fadeIn.setFromValue(0.0);
         fadeIn.setToValue(1.0);
         fadeIn.setOnFinished(e -> timeline.play());
         fadeIn.play();
     }
 
-    private void closeSplash(VBox root, Runnable onFinished) {
-        FadeTransition fadeOut = new FadeTransition(Duration.millis(400), root);
+    private void closeSplash(Runnable onFinished) {
+        FadeTransition fadeOut = new FadeTransition(
+            Duration.millis(400),
+            splashStage.getScene().getRoot()
+        );
         fadeOut.setFromValue(1.0);
         fadeOut.setToValue(0.0);
         fadeOut.setOnFinished(e -> {
